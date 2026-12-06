@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#123039">
+  <meta name="description" content="A map-based guide to adult activities in the Tampa Bay area — escape rooms, roller skating, live music, breweries, and more.">
+  <meta name="color-scheme" content="dark light">
+  <title>Tampa Fun — Find adult activities near you</title>
+  <script>
+    /* Apply the saved theme before styles paint to avoid a flash of the wrong theme. */
+    try {
+      var savedMode = localStorage.getItem('tampa-fun-theme-mode');
+      if (savedMode === 'light' || savedMode === 'dark') {
+        document.documentElement.setAttribute('data-theme', savedMode);
+      }
+    } catch (e) { /* storage unavailable */ }
+  </script>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-view="split">
+  <a class="skip-link" href="#results">Skip to results</a>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Tampa Fun home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11Z" fill="currentColor" opacity=".16"/><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-text">Tampa <strong>Fun</strong></span>
+    </a>
+    <span class="tagline">Grown-up things to do around Tampa Bay</span>
+
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <label class="sr-only" for="search">Search activities, places, or neighborhoods</label>
+      <input id="search" type="search" placeholder="Search activities, places, neighborhoods…" autocomplete="off" spellcheck="false">
+      <button id="clear-search" class="icon-btn" type="button" aria-label="Clear search" hidden>&times;</button>
+    </div>
+
+    <div class="top-actions">
+      <button id="theme-toggle" class="pill-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="theme-menu" title="Change appearance">
+        <span id="theme-icon" aria-hidden="true">🌙</span><span id="theme-label" class="theme-label">Dark</span>
+      </button>
+      <div id="theme-menu" class="popover" role="dialog" aria-label="Choose an appearance theme" hidden>
+        <div class="popover-head"><strong>Appearance</strong><button class="popover-close" type="button" data-close-popover aria-label="Close theme picker">&times;</button></div>
+        <p class="popover-sub">Pick a palette, then switch its light or dark mode.</p>
+        <div class="mode-row"><span>Mode</span>
+          <div id="mode-seg" class="mode-seg" role="group" aria-label="Light or dark mode">
+            <button type="button" data-mode="dark" aria-pressed="true">🌙 Dark</button>
+            <button type="button" data-mode="light" aria-pressed="false">☀️ Light</button>
+          </div>
+        </div>
+        <div class="popover-section-title">Theme family</div>
+        <div id="theme-options" class="theme-grid" role="group" aria-label="Theme families"></div>
+      </div>
+      <button id="saved-toggle" class="pill-btn" type="button" aria-pressed="false" title="Show only saved places">
+        <span aria-hidden="true">♡</span><span class="saved-label">Saved</span><span id="saved-count" class="pill-count">0</span>
+      </button>
+      <div class="view-switch" role="group" aria-label="Layout">
+        <button type="button" data-view-btn="split" aria-pressed="true" title="Split view">Split</button>
+        <button type="button" data-view-btn="list" aria-pressed="false" title="List view">List</button>
+        <button type="button" data-view-btn="map" aria-pressed="false" title="Map view">Map</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Search filters and results">
+      <section class="filters" aria-labelledby="filters-title">
+        <button id="filters-toggle" class="filters-heading" type="button" aria-expanded="true" aria-controls="filters-body">
+          <span id="filters-title"><span aria-hidden="true">⚙</span> Filters <span id="active-filter-count" class="filter-badge" hidden>0</span></span>
+          <span class="chevron" aria-hidden="true">⌄</span>
+        </button>
+        <div id="filters-body" class="filters-body">
+          <div class="filter-group">
+            <span class="filter-label">Show</span>
+            <div id="type-tabs" class="seg" role="group" aria-label="Result type">
+              <button type="button" data-type="all" aria-pressed="true">All</button>
+              <button type="button" data-type="place" aria-pressed="false">Places</button>
+              <button type="button" data-type="event" aria-pressed="false">Events</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-label">Categories</span>
+            <div id="category-chips" class="chips" role="group" aria-label="Activity categories"></div>
+          </div>
+
+          <div class="filter-grid">
+            <label class="field"><span>Rating</span>
+              <select id="min-rating">
+                <option value="0">Any rating</option>
+                <option value="4">4.0 &amp; up</option>
+                <option value="4.5">4.5 &amp; up</option>
+                <option value="4.7">4.7 &amp; up</option>
+              </select>
+            </label>
+            <label class="field"><span>Price</span>
+              <select id="price">
+                <option value="0">Any price</option>
+                <option value="1">$ — Budget</option>
+                <option value="2">$$ — Moderate</option>
+                <option value="3">$$$ — Splurge</option>
+                <option value="4">$$$$ — Premium</option>
+              </select>
+            </label>
+            <label class="field"><span>Distance</span>
+              <select id="distance">
+                <option value="0">Any distance</option>
+                <option value="3">Within 3 mi</option>
+                <option value="5">Within 5 mi</option>
+                <option value="10">Within 10 mi</option>
+                <option value="20">Within 20 mi</option>
+                <option value="30">Within 30 mi</option>
+                <option value="50">Within 50 mi</option>
+              </select>
+            </label>
+            <label class="field"><span>Sort by</span>
+              <select id="sort">
+                <option value="recommended">Recommended</option>
+                <option value="rating">Highest rated</option>
+                <option value="reviews">Most reviewed</option>
+                <option value="distance">Nearest first</option>
+                <option value="price-low">Price: low to high</option>
+                <option value="price-high">Price: high to low</option>
+                <option value="name">Name (A–Z)</option>
+                <option value="upcoming">Upcoming events</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="filter-row">
+            <label class="switch">
+              <input id="open-now" type="checkbox">
+              <span class="track" aria-hidden="true"></span>
+              <span>Open now</span>
+            </label>
+            <button id="reset-filters" class="text-btn" type="button">Reset all</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="results-head">
+        <h1 id="results-title">Things to do</h1>
+        <p id="result-count" aria-live="polite">Loading…</p>
+      </div>
+      <div id="results" class="results" role="list"></div>
+      <p class="demo-note">Public-source listings, compiled Dec 2026. Hours, prices and ratings can change — verify on the official site.</p>
+    </aside>
+
+    <section class="map-pane" aria-label="Map of activities">
+      <div id="map" role="application" aria-label="Interactive map of Tampa activities"></div>
+      <div class="map-tools">
+        <button id="layers-toggle" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="layers-menu" title="Change map style and overlays">▦ <span>Layers</span></button>
+        <button id="fit-all" type="button" title="Fit all results on the map">⤢ <span>Fit results</span></button>
+        <button id="legend-toggle" type="button" aria-expanded="false" aria-controls="legend" title="Show category legend">◈ <span>Legend</span></button>
+      </div>
+      <div id="layers-menu" class="popover" role="dialog" aria-label="Map style and overlays" hidden>
+        <div class="popover-head"><strong>Map layers</strong><button class="popover-close" type="button" data-close-popover aria-label="Close map layers">&times;</button></div>
+        <p class="popover-sub">Pick a basemap and optional overlays.</p>
+        <div id="basemap-options" class="basemap-grid" role="group" aria-label="Basemap styles"></div>
+        <div class="popover-section">
+          <div class="popover-section-title">Overlays</div>
+          <div class="overlay-row"><span>🔤 Place labels</span>
+            <label class="switch"><input id="overlay-labels" type="checkbox"><span class="track" aria-hidden="true"></span><span class="sr-only">Place labels</span></label>
+          </div>
+          <div class="overlay-row"><span>🛣️ Roads</span>
+            <label class="switch"><input id="overlay-roads" type="checkbox"><span class="track" aria-hidden="true"></span><span class="sr-only">Roads</span></label>
+          </div>
+        </div>
+        <p class="popover-note">Basemaps by Esri. Overlays draw on top of your chosen style.</p>
+      </div>
+      <div id="legend" class="legend" hidden></div>
+      <div id="tile-note" class="tile-note" hidden>Map tiles need an internet connection. Your saved places and filters still work offline.</div>
+    </section>
+  </main>
+
+  <div id="detail-backdrop" class="detail-backdrop" hidden></div>
+  <section id="detail" class="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+    <button id="detail-close" class="detail-close" type="button" aria-label="Close details">&times;</button>
+    <div id="detail-content"></div>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
