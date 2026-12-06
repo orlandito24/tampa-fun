@@ -317,7 +317,7 @@
       <span class="meta-item" title="What: ${esc(what)}"><span class="meta-icon" aria-hidden="true">🎯</span><span class="sr-only">What: </span>${esc(what)}</span>
       <span class="meta-item" title="When: ${esc(when)}"><span class="meta-icon" aria-hidden="true">🕒</span><span class="sr-only">When: </span>${esc(when)}</span>
       <span class="meta-item" title="Where: ${esc(where)}"><span class="meta-icon" aria-hidden="true">📍</span><span class="sr-only">Where: </span>${esc(where)}</span>`;
-    const tags = (item.tags || []).slice(0, 3).map((t) => `<span class="tag">${esc(t)}</span>`).join('');
+    const tags = (item.tags || []).slice(0, 2).map((t) => `<span class="tag">${esc(t)}</span>`).join('');
     const rating = `<span class="rating${item.rating ? '' : ' unrated'}"><span class="star" aria-hidden="true">★</span>${ratingText(item)}${item.rating ? ` <span class="reviews">(${item.reviews})</span>` : ''}</span>`;
 
     return `<article class="card${isEvent ? ' is-event' : ''}${state.selectedId === item.id ? ' is-selected' : ''}"
@@ -907,6 +907,7 @@
 
     document.querySelectorAll('[data-view-btn]').forEach((b) =>
       b.addEventListener('click', () => setView(b.dataset.viewBtn)));
+    el('map-peek').addEventListener('click', () => setView('map'));
     el('fit-all').addEventListener('click', fitResults);
     el('legend-toggle').addEventListener('click', () => {
       const hidden = el('legend').hidden;
@@ -1016,7 +1017,7 @@
   applyTheme();
   bindEvents();
   // On phones the filters start collapsed so the results sheet is useful right away.
-  if (window.matchMedia && window.matchMedia('(max-width: 900px)').matches) {
+  if (state.view === 'list' || (window.matchMedia && window.matchMedia('(max-width: 900px)').matches)) {
     el('filters-toggle').setAttribute('aria-expanded', 'false');
     el('filters-body').hidden = true;
   }

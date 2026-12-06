@@ -44,11 +44,15 @@ Use `embed.html` as a full-frame wrapper, or point an iframe straight at the app
   allowfullscreen></iframe>
 ```
 
-The layout is responsive: split view on desktop, a map with a results bottom
-sheet on phones, and dedicated Split / List / Map toggle buttons. List view
-widens the results panel on desktop and keeps a compact map strip above the list
-on phones — the map is never removed. Map view hides the sidebar for full-screen
-exploring.
+The layout is responsive with **List / Split / Map** toggles (List is first and
+the default):
+
+- **List** — a clean, full-width results view (two columns on wide screens) with
+  filters collapsed. A small floating map preview keeps you oriented; click
+  **Open full map** to expand it.
+- **Split** — sidebar plus map on desktop; a map with a results bottom sheet on
+  phones.
+- **Map** — full-screen map.
 
 ## Features
 

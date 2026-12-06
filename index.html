@@ -62,8 +62,8 @@
         <span aria-hidden="true">♡</span><span class="saved-label">Saved</span><span id="saved-count" class="pill-count">0</span>
       </button>
       <div class="view-switch" role="group" aria-label="Layout">
-        <button type="button" data-view-btn="split" aria-pressed="false" title="Split view">Split</button>
         <button type="button" data-view-btn="list" aria-pressed="true" title="List view">List</button>
+        <button type="button" data-view-btn="split" aria-pressed="false" title="Split view">Split</button>
         <button type="button" data-view-btn="map" aria-pressed="false" title="Map view">Map</button>
       </div>
     </div>
@@ -155,6 +155,7 @@
 
     <section class="map-pane" aria-label="Map of activities">
       <div id="map" role="application" aria-label="Interactive map of Tampa activities"></div>
+      <button id="map-peek" class="map-peek" type="button">Open full map ↗</button>
       <div class="map-tools">
         <button id="layers-toggle" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="layers-menu" title="Change map style and overlays">▦ <span>Layers</span></button>
         <button id="fit-all" type="button" title="Fit all results on the map">⤢ <span>Fit results</span></button>
