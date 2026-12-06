@@ -11,12 +11,12 @@ filters, sorting, saved favorites, and deep links. It is a plain static website
 (HTML + CSS + JavaScript) with **no build step and no API keys**.
 
 > **Data notice:** Listings were compiled and re-verified from public sources on
-> **December 6, 2026**. Duplicates were removed and stale entries updated (for
-> example, The Palladium is closed for renovation until fall 2027 and the south
-> Skyway pier is closed beyond the bait shop). Every entry keeps an official
-> website and source links. Coordinates are address/neighborhood-level
-> approximations, and hours, prices and ratings can change — verify on the
-> official site before publishing or visiting.
+> **December 6, 2026**. Duplicates were removed, dead links replaced and stale
+> entries updated (for example, The Palladium is closed for renovation until
+> fall 2027, the south Skyway pier is closed beyond the bait shop, and two
+> permanently closed venues are hidden). Every entry keeps an official website
+> and source links. Coordinates are address/neighborhood-level approximations,
+> and hours, prices and ratings can change — verify on the official site.
 
 ## Run it
 
@@ -84,9 +84,18 @@ the default):
   neighborhood, distance, full address, published hours, tags, directions,
   official site and source links, save button, shareable link, and "add to
   calendar" (.ics) for events.
-- **142 researched places and 34 events** across 15 categories, including parks
+- **194 researched places and 47 events** across 15 categories, including parks
   and kayak/paddle spots. Duplicates were removed and time-sensitive details
   re-checked on December 6, 2026.
+- **Booking / waiver awareness**: listings that need advance registration, a
+  signed waiver, online booking, a ticket, or have seasonal dates carry warning
+  badges such as **Book online**, **Waiver required**, **Registration required**
+  and **Time-sensitive**. The detail panel includes a **Book / register** button
+  linking directly to the provider's own booking or waiver page.
+- **Dead-link fallback**: every detail panel has a **Google search** button using
+  the listing name and area, so users can verify whether a venue still exists or
+  find a current site when an official link is stale. Cards also have a small 🔎
+  button for the same search.
 - **User submissions**: click **＋ Add** to create your own place or event. Enter
   what/when/where, coordinates (or use the current map centre), price, website
   and tags. Submissions appear in the list, filters and map with a **Yours**
@@ -110,7 +119,7 @@ the default):
 | `index.html` | App shell and semantic markup |
 | `styles.css` | Layout, base dark/light tokens, components, responsive rules |
 | `app.js` | Theme engine, filtering, sorting, map, details, favorites, calendar export |
-| `data.js` | 15 categories, 142 researched places, 34 events, sources |
+| `data.js` | 15 categories, 194 researched places, 47 events, sources, flags, booking links |
 | `embed.html` | Bare iframe wrapper for embedding |
 | `icon.svg`, `manifest.webmanifest` | Favicon + PWA metadata |
 
@@ -128,6 +137,9 @@ Everything lives in `data.js` as `window.TAMPA_FUN_DATA`:
     neighborhood, address, lat, lng,
     website, source: [urls], note,
     hours: { sun, mon, tue, wed, thu, fri, sat },    // optional; "17:00–22:00" or ""
+    flags: [],                                       // e.g. "Book online", "Waiver required"
+    booking: 'https://...',                          // direct booking / waiver page
+    closed: true,                                    // hides a permanently closed venue
     description, tags: [], featured: boolean
   }, ...],
   events: [{

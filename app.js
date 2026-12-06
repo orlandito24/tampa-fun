@@ -224,6 +224,10 @@
     const m = String(value || '').match(/^(\d{1,2}):(\d{2})/);
     return m ? clock12(+m[1], +m[2]) : (value || '');
   }
+  function webSearchUrl(item) {
+    return 'https://www.google.com/search?q=' +
+      encodeURIComponent(`${item.name} ${item.neighborhood || ''} Tampa Bay`);
+  }
   function distanceOf(item) { return haversineMiles(D.center, [item.lat, item.lng]); }
   function venueOf(item) { return item.kind === 'event' ? (placeById[item.placeId] || item) : item; }
 
@@ -267,6 +271,7 @@
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const result = items.filter((item) => {
+      if (item.closed) return false;
       if (item.kind === 'event' && item.date && item.date < today) return false;
       if (state.type !== 'all' && item.kind !== state.type) return false;
       if (state.categories.size && !state.categories.has(item.category)) return false;
@@ -334,6 +339,7 @@
     const where = isEvent
       ? item.venueName
       : `${item.neighborhood} · ${distanceOf(item).toFixed(1)} mi`;
+    const flags = [...new Set([...(venueOf(item).flags || []), ...(item.flags || [])])];
     const meta = `
       ${item.user ? '<span class="user-badge">✍ Yours</span>' : ''}
       <span class="meta-item" title="What: ${esc(what)}"><span class="meta-icon" aria-hidden="true">🎯</span><span class="sr-only">What: </span>${esc(what)}</span>
@@ -348,6 +354,7 @@
       ${dateBadge}
       <div class="card-body">
         <div class="card-title"><h3>${esc(item.name)}</h3></div>
+        ${flags.length ? `<div class="flag-badges">${flags.slice(0, 2).map((f) => `<span class="flag-badge">⚠ ${esc(f)}</span>`).join('')}</div>` : ''}
         <div class="card-meta">${meta}</div>
         <p class="card-desc">${esc(item.description)}</p>
         <div class="card-tags">${tags}</div>
@@ -357,6 +364,8 @@
         <span class="price">${esc(priceLabel(item.price))}</span>
         <span class="open-pill ${!item.hours ? 'unknown' : (open ? 'yes' : 'no')}">${!item.hours ? 'Hours n/a' : (open ? 'Open now' : 'Closed')}</span>
       </div>
+      <button class="card-search" type="button" data-search-id="${esc(item.id)}"
+        title="Google search this listing" aria-label="Google search ${esc(item.name)}">🔎</button>
       <button class="save-btn" type="button" data-save="${esc(item.id)}" aria-pressed="${saved}"
         aria-label="${saved ? 'Remove' : 'Save'} ${esc(item.name)} ${saved ? 'from' : 'to'} saved">${saved ? '♥' : '♡'}</button>
     </article>`;
@@ -527,11 +536,11 @@
     const directions = 'https://www.google.com/maps/dir/?api=1&destination=' +
       encodeURIComponent(item.name + ', ' + item.address);
     const website = item.website || venue.website;
-    const webSearch = 'https://www.google.com/search?q=' +
-      encodeURIComponent(item.name + ' ' + item.neighborhood + ' Florida');
-    const webLink = website || webSearch;
+    const webSearch = webSearchUrl(item);
     const source = (item.source || venue.source || [])[0];
     const note = item.note || venue.note;
+    const booking = item.booking || venue.booking;
+    const flags = [...new Set([...(venue.flags || []), ...(item.flags || [])])];
     const today = DAY_KEYS[new Date().getDay()];
 
     const hours = hoursKnown(venue)
@@ -561,11 +570,18 @@
         <a class="btn primary" href="${esc(directions)}" target="_blank" rel="noopener">↗ Directions</a>
         <button class="btn" type="button" data-detail-save aria-pressed="${saved}">${saved ? '♥ Saved' : '♡ Save'}</button>
         <button class="btn" type="button" data-detail-copy>🔗 Copy link</button>
-        <a class="btn" href="${esc(webLink)}" target="_blank" rel="noopener">${website ? '↗ Official site' : '🔎 Find online'}</a>
+        ${website ? `<a class="btn" href="${esc(website)}" target="_blank" rel="noopener">↗ Official site</a>` : ''}
+        ${booking ? `<a class="btn" href="${esc(booking)}" target="_blank" rel="noopener" title="Complete booking, registration or waiver on the provider’s website">↗ Book / register</a>` : ''}
+        <a class="btn" href="${esc(webSearch)}" target="_blank" rel="noopener" title="Check whether this place still exists if the site is stale">🔎 Google search</a>
         ${source && source !== website ? `<a class="btn" href="${esc(source)}" target="_blank" rel="noopener">📄 Source</a>` : ''}
         ${isEvent ? '<button class="btn" type="button" data-detail-ics>＋ Add to calendar</button>' : ''}
         ${item.user ? '<button class="btn danger" type="button" data-detail-delete>🗑 Delete mine</button>' : ''}
       </div>
+      ${flags.length ? `<section class="detail-section">
+        <h3>Before you go</h3>
+        <div class="flag-badges">${flags.map((f) => `<span class="flag-badge">⚠ ${esc(f)}</span>`).join('')}</div>
+        <p class="detail-sub" style="margin:9px 0 0">Use the Book / register button above for the provider’s own booking or waiver page. If a link looks out of date, Google search it to check the venue still exists.</p>
+      </section>` : ''}
       <section class="detail-section">
         <h3>${isEvent ? 'Event details' : 'Location'}</h3>
         ${eventRows}
@@ -1083,6 +1099,13 @@
       if (e.target.closest('#empty-reset')) { clearFilters(); return; }
       const save = e.target.closest('[data-save]');
       if (save) { e.stopPropagation(); toggleSave(save.dataset.save); return; }
+      const search = e.target.closest('[data-search-id]');
+      if (search) {
+        e.stopPropagation();
+        const found = itemById[search.dataset.searchId];
+        if (found) window.open(webSearchUrl(found), '_blank', 'noopener');
+        return;
+      }
       const card = e.target.closest('.card');
       if (card) select(card.dataset.id, { fromList: true });
     });
