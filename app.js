@@ -108,7 +108,7 @@
     type: 'all',
     sort: 'recommended',
     selectedId: null,
-    view: 'list',
+    view: 'split',
     filtersUserSet: false,
     favorites: new Set(readSaved()),
     themeFamily: THEME_FAMILIES.some((t) => t.id === familyPref) ? familyPref : 'coral',
@@ -827,10 +827,18 @@
       }).join('') + '</div>';
   }
 
+  let searchTimer;
+  function setQuery(value, immediate) {
+    state.q = value;
+    ['search', 'search-side'].forEach((id) => { if (el(id)) el(id).value = value; });
+    ['clear-search', 'clear-search-side'].forEach((id) => { if (el(id)) el(id).hidden = !value; });
+    clearTimeout(searchTimer);
+    if (immediate) render();
+    else searchTimer = setTimeout(render, 120);
+  }
+
   function clearFilters() {
-    state.q = '';
-    el('search').value = '';
-    el('clear-search').hidden = true;
+    setQuery('', true);
     state.categories.clear();
     state.minRating = 0;
     state.price = 0;
@@ -843,18 +851,12 @@
   }
 
   function bindEvents() {
-    let searchTimer;
-    el('search').addEventListener('input', (e) => {
-      el('clear-search').hidden = !e.target.value;
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => { state.q = e.target.value; render(); }, 120);
-    });
-    el('clear-search').addEventListener('click', () => {
-      el('search').value = '';
-      el('clear-search').hidden = true;
-      state.q = '';
-      render();
-      el('search').focus();
+    [['search', 'clear-search'], ['search-side', 'clear-search-side']].forEach(([inputId, clearId]) => {
+      el(inputId).addEventListener('input', (e) => setQuery(e.target.value));
+      el(clearId).addEventListener('click', () => {
+        setQuery('', true);
+        el(inputId).focus();
+      });
     });
 
     el('category-chips').addEventListener('click', (e) => {

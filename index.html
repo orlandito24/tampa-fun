@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body data-view="list">
+<body data-view="split">
   <a class="skip-link" href="#results">Skip to results</a>
 
   <header class="topbar">
@@ -62,8 +62,8 @@
         <span aria-hidden="true">♡</span><span class="saved-label">Saved</span><span id="saved-count" class="pill-count">0</span>
       </button>
       <div class="view-switch" role="group" aria-label="Layout">
-        <button type="button" data-view-btn="list" aria-pressed="true" title="List view">List</button>
-        <button type="button" data-view-btn="split" aria-pressed="false" title="Split view">Split</button>
+        <button type="button" data-view-btn="split" aria-pressed="true" title="Split view">Split</button>
+        <button type="button" data-view-btn="list" aria-pressed="false" title="List view">List</button>
         <button type="button" data-view-btn="map" aria-pressed="false" title="Map view">Map</button>
       </div>
     </div>
@@ -71,6 +71,12 @@
 
   <main class="layout">
     <aside class="sidebar" id="sidebar" aria-label="Search filters and results">
+      <div class="sidebar-search search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <label class="sr-only" for="search-side">Search activities in the left panel</label>
+        <input id="search-side" type="search" placeholder="Search Tampa Bay activities…" autocomplete="off" spellcheck="false">
+        <button id="clear-search-side" class="icon-btn" type="button" aria-label="Clear search" hidden>&times;</button>
+      </div>
       <section class="filters" aria-labelledby="filters-title">
         <button id="filters-toggle" class="filters-heading" type="button" aria-expanded="true" aria-controls="filters-body">
           <span id="filters-title"><span aria-hidden="true">⚙</span> Filters <span id="active-filter-count" class="filter-badge" hidden>0</span></span>

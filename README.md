@@ -44,15 +44,16 @@ Use `embed.html` as a full-frame wrapper, or point an iframe straight at the app
   allowfullscreen></iframe>
 ```
 
-The layout is responsive with **List / Split / Map** toggles (List is first and
+The layout is responsive with **Split / List / Map** toggles (Split is first and
 the default):
 
+- **Split** — Google-Maps-style layout: search, filters and results in a left
+  panel, map filling the majority of the screen on the right. On phones it
+  becomes a map with a results bottom sheet whose search sits at the top.
 - **List** — a clean, full-width results view (two columns on wide screens) with
   filters collapsed. A small floating map preview keeps you oriented; click
   **Open full map** to expand it.
-- **Split** — sidebar plus map on desktop; a map with a results bottom sheet on
-  phones.
-- **Map** — full-screen map.
+- **Map** — full-screen map, with the search field in the header.
 
 ## Features
 
@@ -74,7 +75,7 @@ the default):
   central Tampa), open-now, and saved-only.
 - **Sorting**: recommended, highest rated, most reviewed, nearest, price
   low→high / high→low, name, and upcoming events.
-- **List-first by default**: every result header answers **what** (category),
+- **Result headers answer the essentials**: **what** (category),
   **when** (event date/time or today's hours) and **where** (venue or
   neighborhood + distance) before the description.
 - **Rich details**: description, rating (or "not yet rated"), price,
