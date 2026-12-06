@@ -46,6 +46,9 @@
       <button id="theme-toggle" class="pill-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="theme-menu" title="Change appearance">
         <span id="theme-icon" aria-hidden="true">🌙</span><span id="theme-label" class="theme-label">Dark</span>
       </button>
+      <button id="add-toggle" class="pill-btn add-btn" type="button" aria-haspopup="dialog" aria-controls="submit-modal" title="Add your own activity">
+        <span aria-hidden="true">＋</span><span class="add-label">Add</span>
+      </button>
       <div id="theme-menu" class="popover" role="dialog" aria-label="Choose an appearance theme" hidden>
         <div class="popover-head"><strong>Appearance</strong><button class="popover-close" type="button" data-close-popover aria-label="Close theme picker">&times;</button></div>
         <p class="popover-sub">Pick a palette, then switch its light or dark mode.</p>
@@ -146,7 +149,12 @@
               <span class="track" aria-hidden="true"></span>
               <span>Open now</span>
             </label>
-            <button id="reset-filters" class="text-btn" type="button">Reset all</button>
+            <div class="filter-row-actions">
+              <button id="user-toggle" class="pill-btn mini" type="button" aria-pressed="false" title="Show only your submissions">
+                ✍️ Mine <span id="user-count" class="pill-count">0</span>
+              </button>
+              <button id="reset-filters" class="text-btn" type="button">Reset all</button>
+            </div>
           </div>
         </div>
       </section>
@@ -191,6 +199,59 @@
   <section id="detail" class="detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
     <button id="detail-close" class="detail-close" type="button" aria-label="Close details">&times;</button>
     <div id="detail-content"></div>
+  </section>
+
+  <div id="submit-backdrop" class="detail-backdrop" hidden></div>
+  <section id="submit-modal" class="submit-modal" role="dialog" aria-modal="true" aria-labelledby="submit-title" hidden>
+    <div class="popover-head"><strong id="submit-title">Add your own activity</strong>
+      <button id="submit-close" class="popover-close" type="button" aria-label="Close form">&times;</button>
+    </div>
+    <p class="popover-sub">Your entries stay in this browser. They appear in the list, filters and map alongside the researched places.</p>
+    <form id="submit-form">
+      <div class="form-grid">
+        <label class="form-field"><span>Type</span>
+          <select id="sub-kind"><option value="place">Place</option><option value="event">Event</option></select>
+        </label>
+        <label class="form-field"><span>Category</span><select id="sub-category"></select></label>
+        <label class="form-field full"><span>Name *</span><input id="sub-name" type="text" maxlength="90" required placeholder="e.g. Thursday jazz jam"></label>
+        <label class="form-field full"><span>Where * <small>(address or neighborhood)</small></span>
+          <input id="sub-where" type="text" maxlength="140" required placeholder="e.g. 123 Main St, Ybor City, Tampa">
+        </label>
+        <label class="form-field"><span>Latitude *</span><input id="sub-lat" type="number" step="any" required placeholder="27.9506"></label>
+        <label class="form-field"><span>Longitude *</span><input id="sub-lng" type="number" step="any" required placeholder="-82.4572"></label>
+        <div class="form-field full form-hint-row">
+          <button id="sub-use-center" class="btn" type="button">◎ Use current map centre</button>
+          <span class="form-hint">Or type coordinates. Tip: zoom the map, then use its centre.</span>
+        </div>
+        <label class="form-field full when-place"><span>When <small>(today's hours, optional)</small></span>
+          <input id="sub-hours" type="text" maxlength="60" placeholder="18:00–22:00">
+        </label>
+        <div class="form-field full when-event" hidden>
+          <span>When <small>(pick one)</small></span>
+          <div class="form-inline">
+            <input id="sub-date" type="date" aria-label="Event date">
+            <select id="sub-weekday" aria-label="Or repeating weekday">
+              <option value="">Weekly…</option>
+              <option value="0">Every Sunday</option><option value="1">Every Monday</option>
+              <option value="2">Every Tuesday</option><option value="3">Every Wednesday</option>
+              <option value="4">Every Thursday</option><option value="5">Every Friday</option>
+              <option value="6">Every Saturday</option>
+            </select>
+            <input id="sub-time" type="time" value="19:00" aria-label="Event time">
+          </div>
+        </div>
+        <label class="form-field"><span>Price</span>
+          <select id="sub-price"><option value="0">Not listed</option><option value="1">$ Budget</option><option value="2">$$ Moderate</option><option value="3">$$$ Splurge</option><option value="4">$$$$ Premium</option></select>
+        </label>
+        <label class="form-field"><span>Website <small>(optional)</small></span><input id="sub-website" type="url" placeholder="https://"></label>
+        <label class="form-field full"><span>Description</span><textarea id="sub-desc" rows="2" maxlength="300" placeholder="What makes it worth going to?"></textarea></label>
+        <label class="form-field full"><span>Tags <small>(comma separated)</small></span><input id="sub-tags" type="text" maxlength="120" placeholder="21+, live music, patio"></label>
+      </div>
+      <div class="form-actions">
+        <button id="submit-cancel" class="btn" type="button">Cancel</button>
+        <button class="btn primary" type="submit">Add to my map</button>
+      </div>
+    </form>
   </section>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

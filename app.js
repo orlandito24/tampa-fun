@@ -110,6 +110,8 @@
     selectedId: null,
     view: 'split',
     filtersUserSet: false,
+    userOnly: false,
+    userItems: readJSONPref('tampa-fun-user-items', []),
     favorites: new Set(readSaved()),
     themeFamily: THEME_FAMILIES.some((t) => t.id === familyPref) ? familyPref : 'coral',
     themeMode: modePref === 'light' ? 'light' : 'dark',
@@ -223,23 +225,41 @@
     return m ? clock12(+m[1], +m[2]) : (value || '');
   }
   function distanceOf(item) { return haversineMiles(D.center, [item.lat, item.lng]); }
-  function venueOf(item) { return item.kind === 'event' ? placeById[item.placeId] : item; }
+  function venueOf(item) { return item.kind === 'event' ? (placeById[item.placeId] || item) : item; }
 
   // ---------------- Build unified item list ----------------
-  const items = [
-    ...D.places.map((p) => ({ ...p, kind: 'place' })),
-    ...D.events.map((e) => {
-      const venue = placeById[e.placeId] || {};
-      return {
-        ...venue,
-        ...e,
-        kind: 'event',
-        venueName: venue.name || 'Tampa area',
-        date: eventDate(e)
-      };
-    })
-  ];
-  const itemById = Object.fromEntries(items.map((i) => [i.id, i]));
+  let items = [];
+  let itemById = {};
+
+  function buildItems() {
+    const userItems = (Array.isArray(state.userItems) ? state.userItems : []).filter((u) =>
+      u && u.id && u.name && u.category && Number.isFinite(+u.lat) && Number.isFinite(+u.lng));
+    items = [
+      ...D.places.map((p) => ({ ...p, kind: 'place' })),
+      ...D.events.map((e) => {
+        const venue = placeById[e.placeId] || {};
+        return { ...venue, ...e, kind: 'event', venueName: venue.name || 'Tampa area', date: eventDate(e) };
+      }),
+      ...userItems.map((u) => ({
+        ...u,
+        kind: u.kind === 'event' ? 'event' : 'place',
+        lat: +u.lat,
+        lng: +u.lng,
+        rating: 0,
+        reviews: 0,
+        price: +u.price || 0,
+        user: true,
+        source: ['User submitted'],
+        date: u.kind === 'event' ? eventDate(u) : undefined
+      }))
+    ];
+    itemById = Object.fromEntries(items.map((i) => [i.id, i]));
+  }
+
+  function saveUserItems() {
+    savePref('tampa-fun-user-items', state.userItems);
+  }
+  buildItems();
 
   // ---------------- Filtering & sorting ----------------
   function visibleItems() {
@@ -255,6 +275,7 @@
       if (state.maxDistance && distanceOf(item) > state.maxDistance) return false;
       if (state.openNow && !isOpenNow(venueOf(item))) return false;
       if (state.savedOnly && !state.favorites.has(item.id)) return false;
+      if (state.userOnly && !item.user) return false;
       if (q) {
         const cat = catById[item.category];
         const blob = [item.name, item.venueName, cat && cat.label, item.neighborhood,
@@ -314,6 +335,7 @@
       ? item.venueName
       : `${item.neighborhood} · ${distanceOf(item).toFixed(1)} mi`;
     const meta = `
+      ${item.user ? '<span class="user-badge">✍ Yours</span>' : ''}
       <span class="meta-item" title="What: ${esc(what)}"><span class="meta-icon" aria-hidden="true">🎯</span><span class="sr-only">What: </span>${esc(what)}</span>
       <span class="meta-item" title="When: ${esc(when)}"><span class="meta-icon" aria-hidden="true">🕒</span><span class="sr-only">When: </span>${esc(when)}</span>
       <span class="meta-item" title="Where: ${esc(where)}"><span class="meta-icon" aria-hidden="true">📍</span><span class="sr-only">Where: </span>${esc(where)}</span>`;
@@ -344,7 +366,9 @@
     const host = el('results');
     const plural = list.length === 1 ? 'result' : 'results';
     el('result-count').textContent = `${list.length} ${plural}`;
-    el('results-title').textContent = state.savedOnly ? 'Saved activities' : 'Things to do';
+    el('results-title').textContent = state.userOnly
+      ? 'Your submissions'
+      : (state.savedOnly ? 'Saved activities' : 'Things to do');
 
     if (!list.length) {
       host.innerHTML = `<div class="empty"><span class="empty-icon" aria-hidden="true">🗺️</span>
@@ -477,7 +501,10 @@
   }
 
   function refreshMarkerIcons() {
-    markers.forEach((marker, id) => marker.setIcon(makeIcon(itemById[id])));
+    markers.forEach((marker, id) => {
+      const item = itemById[id];
+      if (item) marker.setIcon(makeIcon(item));
+    });
   }
 
   function fitResults() {
@@ -537,6 +564,7 @@
         <a class="btn" href="${esc(webLink)}" target="_blank" rel="noopener">${website ? '↗ Official site' : '🔎 Find online'}</a>
         ${source && source !== website ? `<a class="btn" href="${esc(source)}" target="_blank" rel="noopener">📄 Source</a>` : ''}
         ${isEvent ? '<button class="btn" type="button" data-detail-ics>＋ Add to calendar</button>' : ''}
+        ${item.user ? '<button class="btn danger" type="button" data-detail-delete>🗑 Delete mine</button>' : ''}
       </div>
       <section class="detail-section">
         <h3>${isEvent ? 'Event details' : 'Location'}</h3>
@@ -611,7 +639,7 @@
   function activeFilterCount() {
     return state.categories.size + (state.minRating ? 1 : 0) + (state.price ? 1 : 0) +
       (state.maxDistance ? 1 : 0) + (state.openNow ? 1 : 0) + (state.savedOnly ? 1 : 0) +
-      (state.type !== 'all' ? 1 : 0) + (state.q.trim() ? 1 : 0);
+      (state.userOnly ? 1 : 0) + (state.type !== 'all' ? 1 : 0) + (state.q.trim() ? 1 : 0);
   }
 
   function syncFilterUI() {
@@ -631,6 +659,8 @@
     el('sort').value = state.sort;
     el('saved-toggle').setAttribute('aria-pressed', String(state.savedOnly));
     el('saved-count').textContent = String(state.favorites.size);
+    el('user-toggle').setAttribute('aria-pressed', String(state.userOnly));
+    el('user-count').textContent = String(state.userItems.length);
     const count = activeFilterCount();
     el('active-filter-count').hidden = count === 0;
     el('active-filter-count').textContent = String(count);
@@ -722,6 +752,8 @@
   }
 
   function buildPickers() {
+    el('sub-category').innerHTML = D.categories.map((c) =>
+      `<option value="${esc(c.id)}">${esc(c.icon)} ${esc(c.label)}</option>`).join('');
     el('theme-options').innerHTML = THEME_FAMILIES.map((f) => `
       <button class="theme-option" type="button" data-theme-option="${esc(f.id)}" aria-pressed="false"
         title="${esc(f.label)} — available in dark and light mode">
@@ -783,6 +815,18 @@
     if (meta) meta.content = pal.paper;
     savePref('tampa-fun-theme-family', family.id);
     savePref('tampa-fun-theme-mode', mode);
+  }
+
+  function openSubmit() {
+    closePopovers();
+    el('submit-backdrop').hidden = false;
+    el('submit-modal').hidden = false;
+    setTimeout(() => el('sub-name').focus(), 30);
+  }
+
+  function closeSubmit() {
+    el('submit-modal').hidden = true;
+    el('submit-backdrop').hidden = true;
   }
 
   function closePopovers() {
@@ -847,6 +891,7 @@
     state.savedOnly = false;
     state.type = 'all';
     state.sort = 'recommended';
+    state.userOnly = false;
     render();
   }
 
@@ -911,6 +956,73 @@
       b.addEventListener('click', () => setView(b.dataset.viewBtn)));
     el('map-peek').addEventListener('click', () => setView('map'));
     el('fit-all').addEventListener('click', fitResults);
+
+    // ---- User submissions ----
+    el('add-toggle').addEventListener('click', openSubmit);
+    el('submit-close').addEventListener('click', closeSubmit);
+    el('submit-cancel').addEventListener('click', closeSubmit);
+    el('submit-backdrop').addEventListener('click', closeSubmit);
+    el('sub-kind').addEventListener('change', (e) => {
+      const isEvent = e.target.value === 'event';
+      el('sub-hours').closest('.form-field').hidden = isEvent;
+      el('sub-hours').required = false;
+      document.querySelectorAll('.when-event').forEach((n) => { n.hidden = !isEvent; });
+    });
+    el('sub-use-center').addEventListener('click', () => {
+      if (!map) { toast('Open the map view to use its centre'); return; }
+      const c = map.getCenter();
+      el('sub-lat').value = c.lat.toFixed(4);
+      el('sub-lng').value = c.lng.toFixed(4);
+      toast('Map centre copied — adjust if needed');
+    });
+    el('user-toggle').addEventListener('click', () => { state.userOnly = !state.userOnly; render(); });
+    el('submit-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const kind = el('sub-kind').value;
+      const name = el('sub-name').value.trim();
+      const where = el('sub-where').value.trim();
+      const lat = parseFloat(el('sub-lat').value);
+      const lng = parseFloat(el('sub-lng').value);
+      if (!name || !where || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+        toast('Add a name, location and coordinates');
+        return;
+      }
+      const weekdayRaw = el('sub-weekday').value;
+      const weekday = weekdayRaw === '' ? undefined : +weekdayRaw;
+      const dateStr = el('sub-date').value;
+      if (kind === 'event' && !dateStr && weekday === undefined) {
+        toast('Pick an event date or a weekly day');
+        return;
+      }
+      const hoursText = el('sub-hours').value.trim();
+      const raw = {
+        id: 'user-' + Date.now(),
+        name, category: el('sub-category').value, kind,
+        neighborhood: where, address: where, lat, lng,
+        price: +el('sub-price').value || 0,
+        website: el('sub-website').value.trim(),
+        description: el('sub-desc').value.trim() || 'Added by a user of Tampa Fun.',
+        tags: el('sub-tags').value.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 5),
+        hours: kind === 'place' && hoursText
+          ? Object.fromEntries(DAY_KEYS.map((k) => [k, hoursText])) : undefined,
+        date: kind === 'event' && dateStr ? dateStr : undefined,
+        weekday: kind === 'event' ? weekday : undefined,
+        time: kind === 'event' ? el('sub-time').value || '19:00' : undefined,
+        duration: '2 hours',
+        recurring: weekday !== undefined ? 'Weekly' : null,
+        user: true
+      };
+      state.userItems.push(raw);
+      saveUserItems();
+      buildItems();
+      closeSubmit();
+      render();
+      select(raw.id);
+      toast('Added to your map');
+      e.target.reset();
+      el('sub-time').value = '19:00';
+      document.querySelectorAll('.when-event').forEach((n) => { n.hidden = true; });
+    });
     el('legend-toggle').addEventListener('click', () => {
       const hidden = el('legend').hidden;
       el('legend').hidden = !hidden;
@@ -996,12 +1108,22 @@
         }
         return;
       }
-      if (e.target.closest('[data-detail-ics]')) addToCalendar(item);
+      if (e.target.closest('[data-detail-ics]')) { addToCalendar(item); return; }
+      if (e.target.closest('[data-detail-delete]')) {
+        if (!confirm('Delete your submission: ' + item.name + '?')) return;
+        deselect();
+        state.userItems = state.userItems.filter((u) => u.id !== item.id);
+        saveUserItems();
+        buildItems();
+        render();
+        toast('Submission deleted');
+      }
     });
 
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       if (!el('detail').hidden) deselect();
+      if (!el('submit-modal').hidden) closeSubmit();
       closePopovers();
     });
 

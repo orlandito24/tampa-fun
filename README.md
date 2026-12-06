@@ -10,9 +10,11 @@ It looks and behaves like a small Google Maps: pins, popups, list + map views,
 filters, sorting, saved favorites, and deep links. It is a plain static website
 (HTML + CSS + JavaScript) with **no build step and no API keys**.
 
-> **Data notice:** Listings were compiled from public sources in **December
-> 2026**. Every entry keeps an official website and, where relevant, the source
-> used for its details. Coordinates are address/neighborhood-level
+> **Data notice:** Listings were compiled and re-verified from public sources on
+> **December 6, 2026**. Duplicates were removed and stale entries updated (for
+> example, The Palladium is closed for renovation until fall 2027 and the south
+> Skyway pier is closed beyond the bait shop). Every entry keeps an official
+> website and source links. Coordinates are address/neighborhood-level
 > approximations, and hours, prices and ratings can change — verify on the
 > official site before publishing or visiting.
 
@@ -82,8 +84,15 @@ the default):
   neighborhood, distance, full address, published hours, tags, directions,
   official site and source links, save button, shareable link, and "add to
   calendar" (.ics) for events.
-- **96 researched places and 23 events** across 15 categories, including parks
-  and kayak/paddle spots.
+- **142 researched places and 34 events** across 15 categories, including parks
+  and kayak/paddle spots. Duplicates were removed and time-sensitive details
+  re-checked on December 6, 2026.
+- **User submissions**: click **＋ Add** to create your own place or event. Enter
+  what/when/where, coordinates (or use the current map centre), price, website
+  and tags. Submissions appear in the list, filters and map with a **Yours**
+  badge, can be isolated with **Mine**, and can be deleted from their detail
+  panel. They are stored in this browser's `localStorage` — this is a local
+  system, not a shared backend.
 - **Favorites** saved in `localStorage`, with a "Saved" toggle.
 - **Deep links**: `#item/<id>` opens a specific listing; the Copy link button
   uses it.
@@ -101,7 +110,7 @@ the default):
 | `index.html` | App shell and semantic markup |
 | `styles.css` | Layout, base dark/light tokens, components, responsive rules |
 | `app.js` | Theme engine, filtering, sorting, map, details, favorites, calendar export |
-| `data.js` | 15 categories, 96 researched places, 23 events, sources |
+| `data.js` | 15 categories, 142 researched places, 34 events, sources |
 | `embed.html` | Bare iframe wrapper for embedding |
 | `icon.svg`, `manifest.webmanifest` | Favicon + PWA metadata |
 
