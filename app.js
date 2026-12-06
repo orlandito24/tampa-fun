@@ -108,7 +108,7 @@
     type: 'all',
     sort: 'recommended',
     selectedId: null,
-    view: 'split',
+    view: 'list',
     filtersUserSet: false,
     favorites: new Set(readSaved()),
     themeFamily: THEME_FAMILIES.some((t) => t.id === familyPref) ? familyPref : 'coral',
@@ -218,6 +218,10 @@
   function priceLabel(p) { return p > 0 ? '$'.repeat(p) : '—'; }
   function ratingText(item) { return item.rating ? item.rating.toFixed(1) : 'New'; }
   function hoursKnown(place) { return !!(place && place.hours); }
+  function prettyTime(value) {
+    const m = String(value || '').match(/^(\d{1,2}):(\d{2})/);
+    return m ? clock12(+m[1], +m[2]) : (value || '');
+  }
   function distanceOf(item) { return haversineMiles(D.center, [item.lat, item.lng]); }
   function venueOf(item) { return item.kind === 'event' ? placeById[item.placeId] : item; }
 
@@ -286,6 +290,11 @@
   }
 
   // ---------------- Cards ----------------
+  function todayHoursLabel(place) {
+    if (!place || !place.hours) return 'Hours n/a';
+    return prettyHours(place.hours[DAY_KEYS[new Date().getDay()]]);
+  }
+
   function cardHTML(item) {
     const cat = catById[item.category] || { label: 'Activity', icon: '★', color: '#0a8d8b' };
     const isEvent = item.kind === 'event';
@@ -295,24 +304,34 @@
     const dateBadge = isEvent
       ? `<div class="event-date"><span class="m">${esc(date.toLocaleDateString('en-US', { month: 'short' }))}</span><span class="d">${date.getDate()}</span></div>`
       : `<div class="card-icon" aria-hidden="true">${esc(cat.icon)}</div>`;
-    const subtitle = isEvent
-      ? `<span>${esc(item.time)}${item.duration ? ' · ' + esc(item.duration) : ''}</span><span>@ ${esc(item.venueName)}</span>`
-      : `<span>${esc(cat.label)}</span><span>${esc(item.neighborhood)}</span><span>${distanceOf(item).toFixed(1)} mi</span>`;
+
+    // The three essentials every header should answer: what, when and where.
+    const what = cat.label;
+    const when = isEvent
+      ? `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · ${prettyTime(item.time)}`
+      : todayHoursLabel(item);
+    const where = isEvent
+      ? item.venueName
+      : `${item.neighborhood} · ${distanceOf(item).toFixed(1)} mi`;
+    const meta = `
+      <span class="meta-item" title="What: ${esc(what)}"><span class="meta-icon" aria-hidden="true">🎯</span><span class="sr-only">What: </span>${esc(what)}</span>
+      <span class="meta-item" title="When: ${esc(when)}"><span class="meta-icon" aria-hidden="true">🕒</span><span class="sr-only">When: </span>${esc(when)}</span>
+      <span class="meta-item" title="Where: ${esc(where)}"><span class="meta-icon" aria-hidden="true">📍</span><span class="sr-only">Where: </span>${esc(where)}</span>`;
     const tags = (item.tags || []).slice(0, 3).map((t) => `<span class="tag">${esc(t)}</span>`).join('');
+    const rating = `<span class="rating${item.rating ? '' : ' unrated'}"><span class="star" aria-hidden="true">★</span>${ratingText(item)}${item.rating ? ` <span class="reviews">(${item.reviews})</span>` : ''}</span>`;
 
     return `<article class="card${isEvent ? ' is-event' : ''}${state.selectedId === item.id ? ' is-selected' : ''}"
-        role="listitem" data-id="${esc(item.id)}" style="--cat:${esc(cat.color)}" tabindex="0" aria-label="${esc(item.name)}">
+        role="listitem" data-id="${esc(item.id)}" style="--cat:${esc(cat.color)}" tabindex="0"
+        aria-label="${esc(item.name)}. What: ${esc(what)}. When: ${esc(when)}. Where: ${esc(where)}.">
       ${dateBadge}
       <div class="card-body">
         <div class="card-title"><h3>${esc(item.name)}</h3></div>
-        <div class="card-meta">
-          ${subtitle}
-          <span class="rating${item.rating ? '' : ' unrated'}"><span class="star" aria-hidden="true">★</span>${ratingText(item)}${item.rating ? ` <span class="reviews">(${item.reviews})</span>` : ''}</span>
-        </div>
+        <div class="card-meta">${meta}</div>
         <p class="card-desc">${esc(item.description)}</p>
         <div class="card-tags">${tags}</div>
       </div>
       <div class="card-side">
+        ${rating}
         <span class="price">${esc(priceLabel(item.price))}</span>
         <span class="open-pill ${!item.hours ? 'unknown' : (open ? 'yes' : 'no')}">${!item.hours ? 'Hours n/a' : (open ? 'Open now' : 'Closed')}</span>
       </div>
@@ -496,7 +515,7 @@
 
     const eventRows = isEvent ? `
       <div class="info-row"><span class="ico" aria-hidden="true">📅</span><span>${esc(eventDate(item).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }))}</span></div>
-      <div class="info-row"><span class="ico" aria-hidden="true">🕗</span><span>${esc(item.time)}${item.duration ? ' · ' + esc(item.duration) : ''}${item.recurring ? ' · ' + esc(item.recurring) : ''}</span></div>
+      <div class="info-row"><span class="ico" aria-hidden="true">🕗</span><span>${esc(prettyTime(item.time))}${item.duration ? ' · ' + esc(item.duration) : ''}${item.recurring ? ' · ' + esc(item.recurring) : ''}</span></div>
       <div class="info-row"><span class="ico" aria-hidden="true">📍</span><span>Hosted at ${esc(item.venueName)}</span></div>` : '';
 
     return `<div class="detail-hero" style="--cat:${esc(cat.color)}">

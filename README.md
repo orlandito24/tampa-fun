@@ -70,6 +70,9 @@ exploring.
   central Tampa), open-now, and saved-only.
 - **Sorting**: recommended, highest rated, most reviewed, nearest, price
   low→high / high→low, name, and upcoming events.
+- **List-first by default**: every result header answers **what** (category),
+  **when** (event date/time or today's hours) and **where** (venue or
+  neighborhood + distance) before the description.
 - **Rich details**: description, rating (or "not yet rated"), price,
   neighborhood, distance, full address, published hours, tags, directions,
   official site and source links, save button, shareable link, and "add to
