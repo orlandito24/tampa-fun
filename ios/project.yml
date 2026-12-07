@@ -1,0 +1,20 @@
+name: TampaFun
+options:
+  bundleIdPrefix: com.orlandito24
+  deploymentTarget: "16.0"
+  generateEmptyDirectories: true
+targets:
+  TampaFun:
+    type: application
+    platform: iOS
+    sources:
+      - path: TampaFun
+    info:
+      path: TampaFun/Info.plist
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.orlandito24.tampafun
+      PRODUCT_NAME: Tampa Fun
+      SWIFT_VERSION: "5.0"
+      TARGETED_DEVICE_FAMILY: "1,2"
+      CODE_SIGNING_ALLOWED: NO
+      CODE_SIGNING_REQUIRED: NO
