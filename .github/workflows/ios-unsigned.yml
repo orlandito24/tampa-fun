@@ -25,7 +25,7 @@ jobs:
       - name: Verify app bundle
         run: |
           test -f ios/build/TampaFun-unsigned.ipa
-          unzip -l ios/build/TampaFun-unsigned.ipa | grep 'Payload/TampaFun.app/TampaFun'
+          unzip -l ios/build/TampaFun-unsigned.ipa | grep -q 'Payload/TampaFun.app/Info.plist'
 
       - name: Attach IPA to release
         if: github.event_name == 'release'

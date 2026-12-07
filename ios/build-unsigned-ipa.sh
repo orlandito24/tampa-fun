@@ -23,7 +23,9 @@ xcodebuild \
 
 rm -rf build/Payload build/TampaFun-unsigned.ipa
 mkdir -p build/Payload
-cp -R build/TampaFun.xcarchive/Products/Applications/TampaFun.app build/Payload/
+APP=$(find build/TampaFun.xcarchive/Products/Applications -maxdepth 1 -name '*.app' -print -quit)
+test -n "$APP"
+cp -R "$APP" build/Payload/TampaFun.app
 cd build
 zip -qry TampaFun-unsigned.ipa Payload
 echo "Created: $(pwd)/TampaFun-unsigned.ipa"
