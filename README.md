@@ -16,6 +16,7 @@
 ## What you can do
 
 - **Explore like Google Maps** — split view puts search, filters and results on the left and a big map on the right. Tap a pin for details, or switch to **List** or full **Map** view.
+- **On phones** — split view shows a map above a draggable results sheet. Tap or drag its handle to pull up the list or give the map more room; the map resizes with the sheet so zooming stays centred on what you're looking at.
 - **Find your thing** — 15 categories, from *Escape Rooms* and *Kayak & Paddle* to *Parks & Nature* and *Comedy & Improv*.
 - **Filter and sort** — search text, category chips, price, rating, distance (up to 50 miles), open-now, saved-only, and your own submissions. Sort by rating, reviews, distance, price, name or upcoming date.
 - **Know before you go** — listings that need a booking, waiver, registration or have seasonal dates wear loud warning badges. One tap opens the provider's own booking page. Every listing also has a **Google search** button if a website looks stale.

@@ -973,6 +973,46 @@
     el('map-peek').addEventListener('click', () => setView('map'));
     el('fit-all').addEventListener('click', fitResults);
 
+    // Mobile bottom sheet: drag or tap the handle to reveal more of the list.
+    const layout = document.querySelector('.layout');
+    const handle = el('sheet-handle');
+    const sheetVh = () => parseFloat(layout.style.getPropertyValue('--sheet-h')) || 50;
+    const setSheetVh = (value) => {
+      const v = Math.max(16, Math.min(90, value));
+      layout.style.setProperty('--sheet-h', v + '%');
+      handle.querySelector('.sheet-label').textContent = v > 60
+        ? 'Pull down for map ↓' : 'Pull up the list ↑';
+      if (map) setTimeout(() => map.invalidateSize(), 40);
+    };
+    let sheetDrag = null;
+    let suppressSheetClick = false;
+    handle.addEventListener('pointerdown', (e) => {
+      if (document.body.dataset.view !== 'split') return;
+      sheetDrag = { y: e.clientY, h: sheetVh(), moved: false };
+      handle.setPointerCapture(e.pointerId);
+    });
+    handle.addEventListener('pointermove', (e) => {
+      if (!sheetDrag) return;
+      const dy = e.clientY - sheetDrag.y;
+      if (Math.abs(dy) > 4) sheetDrag.moved = true;
+      setSheetVh(sheetDrag.h - (dy / layout.clientHeight) * 100);
+    });
+    handle.addEventListener('pointerup', () => {
+      if (!sheetDrag) return;
+      const moved = sheetDrag.moved;
+      const current = sheetVh();
+      sheetDrag = null;
+      if (moved) {
+        suppressSheetClick = true;
+        setTimeout(() => { suppressSheetClick = false; }, 80);
+        setSheetVh(current > 64 ? 88 : (current > 30 ? 50 : 22));
+      }
+    });
+    handle.addEventListener('click', () => {
+      if (suppressSheetClick) return;
+      setSheetVh(sheetVh() > 60 ? 50 : 88);
+    });
+
     // ---- User submissions ----
     el('add-toggle').addEventListener('click', openSubmit);
     el('submit-close').addEventListener('click', closeSubmit);
