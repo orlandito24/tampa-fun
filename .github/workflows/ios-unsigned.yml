@@ -1,0 +1,43 @@
+name: Build unsigned iOS IPA
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Build unsigned IPA
+        working-directory: ios
+        run: chmod +x build-unsigned-ipa.sh && ./build-unsigned-ipa.sh
+
+      - name: Verify app bundle
+        run: |
+          test -f ios/build/TampaFun-unsigned.ipa
+          unzip -l ios/build/TampaFun-unsigned.ipa | grep 'Payload/TampaFun.app/TampaFun'
+
+      - name: Attach IPA to release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" \
+            ios/build/TampaFun-unsigned.ipa --clobber
+
+      - name: Upload IPA as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TampaFun-unsigned-ipa
+          path: ios/build/TampaFun-unsigned.ipa
+          if-no-files-found: error

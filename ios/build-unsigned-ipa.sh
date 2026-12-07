@@ -17,6 +17,8 @@ xcodebuild \
   -archivePath build/TampaFun.xcarchive \
   CODE_SIGNING_ALLOWED=NO \
   CODE_SIGNING_REQUIRED=NO \
+  CODE_SIGN_IDENTITY="" \
+  PROVISIONING_PROFILE_SPECIFIED="" \
   archive
 
 rm -rf build/Payload build/TampaFun-unsigned.ipa
