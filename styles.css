@@ -387,6 +387,9 @@ body[data-view="list"] .topbar > .search-wrap { display: none; }
 }
 .pin.is-event .pin-shape { border-style: dashed; }
 .pin.is-event .pin-score { background: var(--coral); }
+.pin.is-group .pin-score {
+  background: var(--coral); color: var(--on-accent); min-width: 22px; font-size: 11px;
+}
 .pin.is-active { transform: scale(1.16); z-index: 999; }
 .pin.is-active .pin-shape { box-shadow: 0 0 0 5px color-mix(in srgb, var(--coral) 32%, transparent); }
 .leaflet-popup-content-wrapper { border-radius: 12px; box-shadow: var(--shadow); }
@@ -398,20 +401,15 @@ body[data-view="list"] .topbar > .search-wrap { display: none; }
   margin-top: 9px; border: 0; background: var(--coral); color: var(--on-accent); border-radius: 7px;
   padding: 6px 10px; font-size: 11.5px; font-weight: 700;
 }
+.popup-item-list { display: grid; gap: 5px; margin-top: 8px; }
+.popup-item {
+  width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface-2); color: var(--ink); padding: 7px 9px;
+  font-size: 11.5px; font-weight: 650;
+}
+.popup-item:hover { border-color: var(--coral); color: var(--coral-dark); }
 .leaflet-container a.leaflet-popup-close-button { color: var(--muted); top: 5px; right: 6px; }
 .leaflet-bar a { color: var(--ink); }
-/* Clusters — coral theme, sized for touch */
-.marker-cluster-small, .marker-cluster-medium, .marker-cluster-large {
-  background-color: color-mix(in srgb, var(--coral) 24%, transparent);
-}
-.marker-cluster-small div, .marker-cluster-medium div, .marker-cluster-large div {
-  background-color: color-mix(in srgb, var(--coral) 92%, #401a14); color: var(--on-accent);
-  font-weight: 800; font-size: 12px;
-}
-.marker-cluster-medium { background-color: color-mix(in srgb, var(--coral) 30%, transparent); }
-.marker-cluster-medium div { background-color: color-mix(in srgb, var(--coral) 96%, #401a14); }
-.marker-cluster-large { background-color: color-mix(in srgb, var(--coral) 36%, transparent); }
-
 /* Leaflet chrome follows the active theme */
 .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface); color: var(--ink); }
 .leaflet-container a.leaflet-popup-close-button { color: var(--muted); }
@@ -476,6 +474,7 @@ body[data-view="list"] .topbar > .search-wrap { display: none; }
 .detail-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* ---------- User submissions ---------- */
+.sheet-handle { display: none; }
 .add-btn { border-color: var(--coral); color: var(--coral-dark); }
 .pill-btn.mini { height: 32px; padding: 0 10px; font-size: 11.5px; }
 .filter-row-actions { display: flex; align-items: center; gap: 8px; }

@@ -111,7 +111,7 @@ Theme palettes live in `THEME_FAMILIES` in `app.js`; basemap and overlay definit
 
 ## Credits
 
-- [Leaflet 1.9.4](https://leafletjs.com/) and [Leaflet.markercluster 1.5.3](https://github.com/Leaflet/Leaflet.markercluster) (BSD-2-Clause), loaded from unpkg.
+- [Leaflet 1.9.4](https://leafletjs.com/) (BSD-2-Clause), loaded from unpkg. Pins are drawn individually; only listings at the exact same coordinates share a numbered pin.
 - Map tiles © [Esri](https://www.esri.com/) and its data contributors.
 - Listings compiled from official venue, tourism and event sources. No tracking, no other external assets.
 

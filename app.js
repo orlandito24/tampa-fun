@@ -391,6 +391,7 @@
   // ---------------- Map ----------------
   let map = null;
   let markers = new Map();
+  let markerDefs = [];
   let markerGroup = null;
   let tileLayers = [];
   let tileErrors = 0;
@@ -412,6 +413,21 @@
     });
   }
 
+  // Only listings at the exact same coordinates share a numbered pin.
+  function makeGroupIcon(items) {
+    const cat = catById[items[0].category] || { icon: '★', color: '#0a8d8b' };
+    const active = items.some((i) => i.id === state.selectedId);
+    return L.divIcon({
+      className: '',
+      html: `<div class="pin is-group${active ? ' is-active' : ''}" style="--pin:${esc(cat.color)}">
+        <div class="pin-shape"><span class="pin-icon">${esc(cat.icon)}</span></div>
+        <span class="pin-score">${items.length}</span></div>`,
+      iconSize: [42, 50],
+      iconAnchor: [21, 47],
+      popupAnchor: [0, -42]
+    });
+  }
+
   function popupHTML(item) {
     const cat = catById[item.category] || { label: 'Activity', color: '#0a8d8b' };
     const when = item.kind === 'event'
@@ -421,6 +437,12 @@
       <span class="popup-title">${esc(item.name)}</span>
       <div class="popup-meta">★ ${ratingText(item)}${item.rating ? ` (${item.reviews})` : ''} · ${esc(priceLabel(item.price))}<br>${when}</div>
       <button class="popup-btn" type="button" data-popup-id="${esc(item.id)}">View details →</button>`;
+  }
+
+  function groupPopupHTML(items) {
+    return `<div class="popup-cat">${items.length} listings at this exact location</div>
+      <div class="popup-item-list">${items.map((i) =>
+        `<button class="popup-item" type="button" data-popup-id="${esc(i.id)}">${esc(i.name)}</button>`).join('')}</div>`;
   }
 
   function initMap() {
@@ -434,8 +456,11 @@
     applyBasemap();
     map.on('click', deselect);
     map.on('popupopen', (e) => {
-      const btn = e.popup.getElement() && e.popup.getElement().querySelector('[data-popup-id]');
-      if (btn) btn.addEventListener('click', () => select(btn.dataset.popupId, { pan: false }));
+      const root = e.popup.getElement();
+      if (!root) return;
+      root.querySelectorAll('[data-popup-id]').forEach((btn) => {
+        btn.addEventListener('click', () => select(btn.dataset.popupId, { pan: false }));
+      });
     });
     setTimeout(() => map.invalidateSize(), 80);
   }
@@ -492,27 +517,39 @@
     if (!map) return;
     if (markerGroup) map.removeLayer(markerGroup);
     markers.clear();
-    const clustered = typeof L.markerClusterGroup === 'function';
-    markerGroup = clustered
-      ? L.markerClusterGroup({ maxClusterRadius: 48, showCoverageOnHover: false, spiderfyOnMaxZoom: true, chunkedLoading: true })
-      : L.featureGroup();
+    markerDefs = [];
+    markerGroup = L.featureGroup();
 
+    const groups = new Map();
     list.forEach((item) => {
-      const marker = L.marker([item.lat, item.lng], {
-        icon: makeIcon(item), title: item.name, alt: item.name, keyboard: true, riseOnHover: true
+      const key = `${Number(item.lat).toFixed(5)},${Number(item.lng).toFixed(5)}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(item);
+    });
+
+    groups.forEach((items) => {
+      const first = items[0];
+      const grouped = items.length > 1;
+      const marker = L.marker([first.lat, first.lng], {
+        icon: grouped ? makeGroupIcon(items) : makeIcon(first),
+        title: grouped ? `${items.length} activities at this location` : first.name,
+        alt: grouped ? `${items.length} activities` : first.name,
+        keyboard: true,
+        riseOnHover: true,
+        zIndexOffset: grouped ? 1000 : 0
       });
-      marker.bindPopup(popupHTML(item), { maxWidth: 240, closeButton: true });
-      marker.on('click', () => select(item.id, { fromMap: true }));
-      markers.set(item.id, marker);
+      marker.bindPopup(grouped ? groupPopupHTML(items) : popupHTML(first), { maxWidth: 260, closeButton: true });
+      marker.on('click', () => select(first.id, { fromMap: true }));
+      items.forEach((item) => markers.set(item.id, marker));
+      markerDefs.push({ marker, items, grouped });
       markerGroup.addLayer(marker);
     });
     map.addLayer(markerGroup);
   }
 
   function refreshMarkerIcons() {
-    markers.forEach((marker, id) => {
-      const item = itemById[id];
-      if (item) marker.setIcon(makeIcon(item));
+    markerDefs.forEach(({ marker, items, grouped }) => {
+      marker.setIcon(grouped ? makeGroupIcon(items) : makeIcon(items[0]));
     });
   }
 
