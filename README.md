@@ -109,6 +109,15 @@ Everything is in `window.TAMPA_FUN_DATA` inside `data.js`:
 
 Theme palettes live in `THEME_FAMILIES` in `app.js`; basemap and overlay definitions live in `BASEMAPS` and `applyBasemap()`. Past fixed-date events are hidden automatically.
 
+## iOS release
+
+An unsigned IPA is attached to the
+[`v1.0.0-ios` GitHub release](https://github.com/orlandito24/tampa-fun/releases/tag/v1.0.0-ios).
+It is a small `WKWebView` wrapper around the live site, built on GitHub's macOS
+runner with code signing disabled. **It must be re-signed** (AltStore,
+Sideloadly, Xcode, etc.) before it can be installed. Pushing a new GitHub release
+rebuilds and attaches a fresh IPA automatically.
+
 ## Credits
 
 - [Leaflet 1.9.4](https://leafletjs.com/) (BSD-2-Clause), loaded from unpkg. Pins are drawn individually; only listings at the exact same coordinates share a numbered pin.
