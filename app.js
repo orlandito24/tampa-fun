@@ -1038,7 +1038,7 @@
     // Mobile bottom sheet: drag or tap the handle to reveal more of the list.
     const layout = document.querySelector('.layout');
     const handle = el('sheet-handle');
-    const sheetVh = () => parseFloat(layout.style.getPropertyValue('--sheet-h')) || 50;
+    const sheetVh = () => parseFloat(layout.style.getPropertyValue('--sheet-h')) || 56;
     const setSheetVh = (value) => {
       const v = Math.max(16, Math.min(90, value));
       layout.style.setProperty('--sheet-h', v + '%');
@@ -1067,12 +1067,12 @@
       if (moved) {
         suppressSheetClick = true;
         setTimeout(() => { suppressSheetClick = false; }, 80);
-        setSheetVh(current > 64 ? 88 : (current > 30 ? 50 : 22));
+        setSheetVh(current > 70 ? 90 : (current > 36 ? 56 : 22));
       }
     });
     handle.addEventListener('click', () => {
       if (suppressSheetClick) return;
-      setSheetVh(sheetVh() > 60 ? 50 : 88);
+      setSheetVh(sheetVh() > 70 ? 56 : 90);
     });
 
     // ---- User submissions ----

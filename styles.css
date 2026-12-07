@@ -618,7 +618,7 @@ body[data-view="list"] .leaflet-control-zoom { display: none !important; }
   .sidebar-search { order: 0; flex-basis: auto; }
   .top-actions { margin-left: auto; }
   .saved-label { display: none; }
-  .layout { --sheet-h: 50%; position: relative; display: block; flex: 1; min-height: 0; }
+  .layout { --sheet-h: 56%; position: relative; display: block; flex: 1; min-height: 0; }
   .sidebar {
     position: absolute; z-index: 600; inset: auto 0 0 0; width: 100%; height: var(--sheet-h);
     border-right: 0; border-top: 1px solid var(--line); border-radius: 20px 20px 0 0;
@@ -649,7 +649,7 @@ body[data-view="list"] .leaflet-control-zoom { display: none !important; }
   body[data-view="map"] .sheet-handle { display: none; }
   /* List view: a floating map preview instead of a dark strip above the list. */
   body[data-view="list"] .map-pane {
-    inset: auto 12px 12px auto; width: 154px; height: 116px;
+    z-index: 650; inset: auto 12px 12px auto; width: 154px; height: 116px;
     border-radius: 16px; border: 1px solid var(--line); box-shadow: var(--shadow);
   }
   body[data-view="list"] .sidebar { inset: 0; height: 100%; border-radius: 0; border-top: 0; }
