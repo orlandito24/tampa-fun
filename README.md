@@ -17,7 +17,7 @@
 
 - **Explore like Google Maps** — split view puts search, filters and results on the left and a big map on the right. Tap a pin for details, or switch to **List** or full **Map** view.
 - **On phones** — split view shows a map above a draggable results sheet. Tap or drag its handle to pull up the list or give the map more room; the map resizes with the sheet so zooming stays centred on what you're looking at.
-- **Find your thing** — 15 categories, from *Escape Rooms* and *Kayak & Paddle* to *Parks & Nature* and *Comedy & Improv*.
+- **Find your thing** — 16 categories, from *Escape Rooms* and *Kayak & Paddle* to *Public Beaches*, *Parks & Nature* and *Comedy & Improv*.
 - **Filter and sort** — search text, category chips, price, rating, distance (up to 50 miles), open-now, saved-only, and your own submissions. Sort by rating, reviews, distance, price, name or upcoming date.
 - **Know before you go** — listings that need a booking, waiver, registration or have seasonal dates wear loud warning badges. One tap opens the provider's own booking page. Every listing also has a **Google search** button if a website looks stale.
 - **Make it yours** — 12 theme families (Coral, Sunset, Ocean, Lagoon, Forest, Lavender, Neon, Citrus, Rose, Coffee, Slate, Aurora), each with its own **dark and light mode**. That's 24 looks. Dark is the default.
@@ -60,7 +60,7 @@ Nothing to compile. No framework, no build tooling, no API keys.
 
 ## Data notes (the honest bit)
 
-- **194 researched places + 47 events**, checked against public sources on **December 6, 2026**. Two permanently closed venues are hidden from the app.
+- **308 researched places + 80 events**, checked against public sources on **December 6, 2026**. Includes 28 public beaches with operating hours, parking and amenities, 40 parks/preserves, 25 kayak/paddle launches and recurring Meetup-style social groups. Two permanently closed venues are hidden from the app.
 - Duplicates were removed; coordinates are address/neighborhood-level approximations, not surveyed GPS points.
 - Hours, prices and ratings change. Each entry links to an official site and a source; use the built-in **Google search** button to double-check that a place still exists.
 - User submissions are stored **in your browser only** (`localStorage`). They are not shared with other people and there is no backend.
