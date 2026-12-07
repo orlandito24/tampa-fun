@@ -269,6 +269,9 @@ body[data-view="list"] .topbar > .search-wrap { display: none; }
   gap: 12px; padding: 13px 12px 13px 17px; margin-bottom: 10px; overflow: hidden;
   border: 1px solid var(--line); border-radius: 17px; background: var(--surface);
   box-shadow: var(--shadow-sm); color: inherit; transition: transform .14s, box-shadow .14s, border-color .14s;
+  /* Skip layout/paint for offscreen cards — big win with hundreds of results. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 130px;
 }
 .card::before {
   content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px;

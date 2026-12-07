@@ -228,7 +228,10 @@
     return 'https://www.google.com/search?q=' +
       encodeURIComponent(`${item.name} ${item.neighborhood || ''} Tampa Bay`);
   }
-  function distanceOf(item) { return haversineMiles(D.center, [item.lat, item.lng]); }
+  function distanceOf(item) {
+    if (item.distance == null) item.distance = haversineMiles(D.center, [item.lat, item.lng]);
+    return item.distance;
+  }
   function venueOf(item) { return item.kind === 'event' ? (placeById[item.placeId] || item) : item; }
 
   // ---------------- Build unified item list ----------------
@@ -239,10 +242,14 @@
     const userItems = (Array.isArray(state.userItems) ? state.userItems : []).filter((u) =>
       u && u.id && u.name && u.category && Number.isFinite(+u.lat) && Number.isFinite(+u.lng));
     items = [
-      ...D.places.map((p) => ({ ...p, kind: 'place' })),
+      ...D.places.map((p) => ({ ...p, kind: 'place', distance: haversineMiles(D.center, [p.lat, p.lng]) })),
       ...D.events.map((e) => {
         const venue = placeById[e.placeId] || {};
-        return { ...venue, ...e, kind: 'event', venueName: venue.name || 'Tampa area', date: eventDate(e) };
+        return {
+          ...venue, ...e, kind: 'event', venueName: venue.name || 'Tampa area', date: eventDate(e),
+          distance: Number.isFinite(+venue.lat) && Number.isFinite(+venue.lng)
+            ? haversineMiles(D.center, [+venue.lat, +venue.lng]) : 0
+        };
       }),
       ...userItems.map((u) => ({
         ...u,
@@ -392,6 +399,8 @@
   let map = null;
   let markers = new Map();
   let markerDefs = [];
+  let activeMarkerId = null;
+  let markerSignature = '';
   let markerGroup = null;
   let tileLayers = [];
   let tileErrors = 0;
@@ -545,12 +554,22 @@
       markerGroup.addLayer(marker);
     });
     map.addLayer(markerGroup);
+    activeMarkerId = state.selectedId;
   }
 
-  function refreshMarkerIcons() {
-    markerDefs.forEach(({ marker, items, grouped }) => {
-      marker.setIcon(grouped ? makeGroupIcon(items) : makeIcon(items[0]));
+  // Only repaint the marker that lost focus and the one that gained it.
+  // Repainting all ~300 icons on every selection was the main jank source.
+  function updateActiveMarkerIcons() {
+    const ids = [activeMarkerId, state.selectedId].filter(Boolean);
+    const seen = new Set();
+    ids.forEach((id) => {
+      const marker = markers.get(id);
+      if (!marker || seen.has(marker)) return;
+      seen.add(marker);
+      const def = markerDefs.find((d) => d.marker === marker);
+      if (def) marker.setIcon(def.grouped ? makeGroupIcon(def.items) : makeIcon(def.items[0]));
     });
+    activeMarkerId = state.selectedId;
   }
 
   function fitResults() {
@@ -656,7 +675,7 @@
     if (!item) return;
     state.selectedId = id;
     document.querySelectorAll('.card').forEach((c) => c.classList.toggle('is-selected', c.dataset.id === id));
-    refreshMarkerIcons();
+    updateActiveMarkerIcons();
     openDetail(item);
 
     if (map && opts.fromMap !== true && opts.pan !== false) {
@@ -680,7 +699,7 @@
   function deselect() {
     state.selectedId = null;
     document.querySelectorAll('.card.is-selected').forEach((c) => c.classList.remove('is-selected'));
-    refreshMarkerIcons();
+    updateActiveMarkerIcons();
     closeDetail();
     if (map) map.closePopup();
     if (location.hash.startsWith('#item/')) {
@@ -722,7 +741,13 @@
   function render() {
     const list = visibleItems();
     renderList(list);
-    renderMarkers(list);
+    // Sorting changes the card order but not the pins — skip the expensive
+    // teardown/rebuild of hundreds of Leaflet markers in that case.
+    const signature = list.map((i) => i.id).join('|');
+    if (signature !== markerSignature) {
+      renderMarkers(list);
+      if (map) markerSignature = signature;
+    }
     syncFilterUI();
     return list;
   }
@@ -931,7 +956,7 @@
     ['clear-search', 'clear-search-side'].forEach((id) => { if (el(id)) el(id).hidden = !value; });
     clearTimeout(searchTimer);
     if (immediate) render();
-    else searchTimer = setTimeout(render, 120);
+    else searchTimer = setTimeout(render, 160);
   }
 
   function clearFilters() {
